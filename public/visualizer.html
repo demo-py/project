@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Graph Algorithms Visualizer</title>
+    <link rel="stylesheet" href="visualizer.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <h1 class="title">GRAPH ALGORITHMS VISUALIZER</h1>
+        <p class="subtitle">Cyberpunk Data Visualization</p>
+      </header>
+
+      <nav class="algorithm-menu">
+        <button class="algo-btn" data-algo="bfs">BFS</button>
+        <button class="algo-btn" data-algo="dfs">DFS</button>
+        <button class="algo-btn" data-algo="dijkstra">Dijkstra</button>
+        <button class="algo-btn active" data-algo="ford-fulkerson">
+          Ford-Fulkerson
+        </button>
+        <button class="algo-btn" data-algo="kruskal">Kruskal</button>
+        <button class="algo-btn" data-algo="prim">Prim</button>
+        <button class="algo-btn" data-algo="fleury">Fleury</button>
+        <button class="algo-btn" data-algo="hierholzer">Hierholzer</button>
+      </nav>
+
+      <div class="main-content">
+        <aside class="input-panel glass-panel">
+          <h2 class="panel-title">Graph Input</h2>
+
+          <div class="input-group">
+            <label for="vertices-input">Vertices</label>
+            <input
+              type="text"
+              id="vertices-input"
+              class="glass-input"
+              placeholder="S, A, B, C"
+            />
+          </div>
+
+          <div class="input-group" id="start-box">
+            <label for="start-node-input">Start Node</label>
+            <input
+              type="text"
+              id="start-node-input"
+              class="glass-input"
+              placeholder="Ví dụ: A"
+            />
+          </div>
+
+          <div class="input-group" id="target-box" style="display: none;">
+            <label for="sink-input">Target / Sink Node</label>
+            <input
+              type="text"
+              id="sink-input"
+              class="glass-input"
+              placeholder="Nhập đỉnh đích..."
+            />
+          </div>
+
+          <div class="input-group" id="flow-specific" style="display: none;">
+            <label for="source-input">Source Node</label>
+            <input
+              type="text"
+              id="source-input"
+              class="glass-input"
+              placeholder="Nhập đỉnh nguồn..."
+              value="S"
+            />
+          </div>
+
+          <div class="input-group">
+            <label for="edges-input">Edges</label>
+            <textarea id="edges-input" class="glass-input" rows="6"></textarea>
+          </div>
+
+          <div class="toggle-group">
+            <p class="toggle-title">DIRECTED GRAPH</p>
+            <label class="toggle-label">
+              <input type="checkbox" id="directed-toggle" checked />
+              Enable directed graph
+            </label>
+          </div>
+
+          <div class="button-group">
+            <button id="run-btn" class="neon-btn">
+              <span>Run Algorithm</span>
+            </button>
+            <button id="clear-btn" class="neon-btn secondary">
+              <span>Clear Graph</span>
+            </button>
+            <button id="save-btn" class="neon-btn secondary">
+              <span>Save Graph</span>
+            </button>
+            <button id="check-bipartite-btn" class="neon-btn secondary">
+              <span>Check Bipartite</span>
+            </button>
+            <button
+              id="load-hcm-btn"
+              class="neon-btn secondary"
+              style="border-color: #ff00de; color: #ff00de;"
+            >
+              <span>Load HCM Map</span>
+            </button>
+          </div>
+        </aside>
+
+        <main class="canvas-container">
+          <canvas id="graph-canvas"></canvas>
+
+          <div class="control-bar glass-panel">
+            <button id="auto-play-btn" class="control-btn">
+              <span>▶</span> Auto Play
+            </button>
+            <button id="pause-btn" class="control-btn" disabled>
+              <span>⏸</span> Pause
+            </button>
+            <button id="next-step-btn" class="control-btn">
+              <span>⏭</span> Next Step
+            </button>
+            <button id="reset-btn" class="control-btn">
+              <span>⏮</span> Reset
+            </button>
+
+            <div class="speed-control">
+              <label>Speed: <span id="speed-value">1.0x</span></label>
+              <input
+                type="range"
+                id="speed-slider"
+                min="0.5"
+                max="3"
+                step="0.5"
+                value="1"
+                class="glass-slider"
+              />
+            </div>
+            
+            <div style="margin-left: 10px; display: flex; align-items: center;">
+                <label class="toggle-label" style="margin-bottom: 0;">
+                    <input type="checkbox" id="show-residual"> Show Residual
+                </label>
+            </div>
+          </div>
+        </main>
+
+        <aside class="info-panel glass-panel">
+          <h2 class="panel-title">Algorithm Info</h2>
+          <div class="intro-section glass-panel">
+            <h3 class="section-title">Algorithm Introduction</h3>
+            <div id="algo-intro">
+              <p>Chọn thuật toán để xem mô tả...</p>
+            </div>
+          </div>
+          <div class="info-section">
+            <h3 class="section-title">Result</h3>
+            <div id="result-display" class="result-box glass-panel">
+              <p>Ready to run algorithm...</p>
+            </div>
+          </div>
+          <div class="info-section">
+            <h3 class="section-title">Graph Representation</h3>
+            <div
+              id="edgelist-display"
+              style="display: none"
+              class="graph-rep-box"
+            ></div>
+
+            <div
+              id="adjlist-display"
+              style="display: none"
+              class="graph-rep-box"
+            ></div>
+
+            <div
+              id="matrix-display"
+              style="display: none"
+              class="graph-rep-box"
+            ></div>
+
+            <div class="representation-buttons glass-panel">
+              <p>Choose a graph representation:</p>
+              <button id="show-edgelist-btn" class="neon-btn">Edge List</button>
+              <button id="show-adjlist-btn" class="neon-btn">
+                Adjacency List
+              </button>
+              <button id="show-matrix-btn" class="neon-btn">
+                Adjacency Matrix
+              </button>
+            </div>
+          </div>
+
+          <div class="info-section">
+            <h3 class="section-title">Execution Log</h3>
+            <div id="log-display" class="log-box">
+              <p class="log-entry">System initialized...</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <script src="visualizer.js"></script>
+  </body>
+</html>
